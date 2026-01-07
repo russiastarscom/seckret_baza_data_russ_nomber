@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информационная система SWILL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3),
+                        0 0 0 1px rgba(148, 163, 184, 0.1);
+            overflow: hidden;
+        }
+
+        .card {
+            padding: 30px;
+        }
+
+        .auth-screen, .main-app {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 {
+            background: linear-gradient(90deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        h1 {
+            font-size: 28px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 2px solid rgba(100, 116, 139, 0.3);
+            border-radius: 12px;
+            color: #f8fafc;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        .secret-code-input {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: rgba(139, 92, 246, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        button:hover::after {
+            left: 100%;
+        }
+
+        .result-box, .waiting-message {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 15px;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .found {
+            background: linear-gradient(135deg, rgba(21, 128, 61, 0.2) 0%, rgba(34, 197, 94, 0.1) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .not-found {
+            background: linear-gradient(135deg, rgba(202, 138, 4, 0.2) 0%, rgba(234, 179, 8, 0.1) 100%);
+            border: 1px solid rgba(234, 179, 8, 0.3);
+        }
+
+        .admin-link {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .admin-link a {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .admin-link a:hover {
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 3px solid #60a5fa;
+        }
+
+        .photos-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .photos-container img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid rgba(96, 165, 250, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .photos-container img:hover {
+            transform: scale(1.05);
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .status-processing {
+            background: #f59e0b;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .search-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-icon {
+            font-size: 24px;
+            color: #60a5fa;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="authScreen" class="card auth-screen">
+            <div class="logo">SWILL</div>
+            <h2>Авторизация системы</h2>
+            <div class="input-group">
+                <input type="password" id="secretCodeInput" placeholder="Введите ключ доступа" class="secret-code-input">
+            </div>
+            <button onclick="checkSecretCode()">
+                <span class="status-indicator status-online"></span>
+                Подключиться к системе
+            </button>
+        </div>
+
+        <div id="mainApp" class="card main-app" style="display:none;">
+            <div class="logo">SWILL</div>
+            <div class="search-header">
+                <div class="search-icon">🔍</div>
+                <h1>Поиск в системе</h1>
+            </div>
+            
+            <div class="input-group">
+                <input type="text" id="phoneInput" placeholder="Номер телефона (79991234567)" 
+                       onkeypress="if(event.key === 'Enter') searchData()">
+            </div>
+            
+            <button onclick="searchData()">
+                <span class="status-indicator status-processing"></span>
+                Начать поиск
+            </button>
+
+            <div id="waitingMessage" class="waiting-message not-found">
+                <strong class="glow-text">Поиск активирован</strong><br><br>
+                Запрос принят в обработку.<br>
+                Приблизительное время получения данных: <strong>5 дней</strong>.<br>
+                Система продолжает работу в фоновом режиме.
+            </div>
+
+            <div id="result" class="result-box"></div>
+
+            <div class="admin-link">
+                <a href="admin.html">
+                    <span class="status-indicator status-online"></span>
+                    Панель управления системы
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Секретный код для доступа к сайту
+        const SECRET_SITE_CODE = "SWILL123";
+
+        // Базовый URL Firebase REST API. ЗАМЕНИТЕ НА СВОЙ ДЕЙСТВИТЕЛЬНЫЙ .json URL
+        const FIREBASE_BASE_URL = "https://bagrkck-default-rtdb.firebaseio.com/";
+
+        function checkSecretCode() {
+            const userInput = document.getElementById('secretCodeInput').value;
+            if (userInput === SECRET_SITE_CODE) {
+                document.getElementById('authScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                localStorage.setItem('swillAuth', 'true');
+                document.getElementById('phoneInput').focus();
+            } else {
+                alert("Неверный ключ доступа.");
+                document.getElementById('secretCodeInput').value = '';
+                document.getElementById('secretCodeInput').focus();
+            }
+        }
+
+        // Проверка аутентификации при загрузке страницы
+        if (localStorage.getItem('swillAuth') === 'true') {
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('phoneInput').focus();
+        }
+
+        async function searchData() {
+            const phone = document.getElementById('phoneInput').value.trim();
+            const resultDiv = document.getElementById('result');
+            const waitMsg = document.getElementById('waitingMessage');
+
+            resultDiv.style.display = 'none';
+            waitMsg.style.display = 'none';
+
+            if (!phone) {
+                alert("Введите номер телефона для поиска.");
+                document.getElementById('phoneInput').focus();
+                return;
+            }
+
+            // Формируем ключ для поиска (убираем плюсы)
+            const searchKey = phone.replace(/\+/g, '');
+
+            try {
+                const response = await fetch(`${FIREBASE_BASE_URL}data/${searchKey}.json`);
+                const data = await response.json();
+
+                if (data && data.exists !== false) {
+                    // Данные найдены
+                    resultDiv.innerHTML = `
+                        <div style="background: rgba(96, 165, 250, 0.1); padding: 20px; border-radius: 12px; margin-bottom: 15px;">
+                            <h3 style="color: #60a5fa; margin-bottom: 10px;">✓ Найдена информация</h3>
+                            <p>Номер: <strong>${phone}</strong></p>
+                        </div>
+                        
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <strong>Имя:</strong><br>${data.firstName || '—'}
+                            </div>
+                            <div class="info-item">
+                                <strong>Фамилия:</strong><br>${data.lastName || '—'}
+                            </div>
+                            <div class="info-item">
+                                <strong>Отчество:</strong><br>${data.middleName || '—'}
+                            </div>
+                            <div class="info-item">
+                                <strong>Дата рождения:</strong><br>${data.birthDate || '—'}
+                            </div>
+                        </div>
+                        
+                        ${data.additionalInfo ? `
+                        <div class="info-item" style="margin-top: 15px; grid-column: 1 / -1;">
+                            <strong>Дополнительная информация:</strong><br>${data.additionalInfo}
+                        </div>` : ''}
+                        
+                        ${data.photoSources ? `
+                        <div class="info-item" style="margin-top: 15px; grid-column: 1 / -1;">
+                            <strong>Источники фотографий:</strong><br>${data.photoSources}
+                        </div>` : ''}
+                        
+                        ${data.photos && data.photos.length > 0 ? `
+                        <div style="margin-top: 20px;">
+                            <h4 style="margin-bottom: 10px; color: #a78bfa;">Фотоматериалы:</h4>
+                            <div class="photos-container">
+                                ${data.photos.map(url => `<img src="${url}" alt="Фото" onerror="this.style.display='none'">`).join('')}
+                            </div>
+                        </div>` : ''}
+                    `;
+                    resultDiv.className = 'result-box found';
+                    resultDiv.style.display = 'block';
+                } else {
+                    // Данных нет
+                    waitMsg.style.display = 'block';
+
+                    // Создаем запрос в раздел "requests"
+                    const requestData = {
+                        phone: phone,
+                        timestamp: new Date().toISOString(),
+                        status: "new"
+                    };
+
+                    await fetch(`${FIREBASE_BASE_URL}requests.json`, {
+                        method: 'POST',
+                        body: JSON.stringify(requestData),
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+
+                    // Создаем пустую запись
+                    await fetch(`${FIREBASE_BASE_URL}data/${searchKey}.json`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ 
+                            exists: false, 
+                            phone: phone, 
+                            searchedAt: new Date().toISOString(),
+                            requestId: Date.now()
+                        }),
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                }
+            } catch (error) {
+                console.error("Ошибка при поиске:", error);
+                resultDiv.innerHTML = `
+                    <div style="background: rgba(239, 68, 68, 0.1); padding: 20px; border-radius: 12px; color: #f87171;">
+                        <strong>Ошибка подключения</strong><br>
+                        Проверьте соединение и повторите попытку
+                    </div>
+                `;
+                resultDiv.className = 'result-box';
+                resultDiv.style.display = 'block';
+            }
+        }
+
+        // Автофокус на поле ввода при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            if (localStorage.getItem('swillAuth') === 'true') {
+                document.getElementById('phoneInput').focus();
+            } else {
+                document.getElementById('secretCodeInput').focus();
+            }
+        });
+    </script>
+</body>
+</html>
